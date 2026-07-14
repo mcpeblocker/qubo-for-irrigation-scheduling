@@ -1,0 +1,95 @@
+{
+  "backend": "fake_fez",
+  "small": {
+    "1": {
+      "e_exp": 33340.0144414713,
+      "ratio_exp": 0.9622192055398772,
+      "e_best": 10491.613084108641,
+      "best_ratio": 1.0,
+      "p_opt": 0.00537109375,
+      "frac_feasible": 0.591552734375,
+      "shots": 4096,
+      "transpiled_depth": 360,
+      "depth_2q": 119,
+      "n_2q_gates": 224,
+      "sim_time_s": 10.74673860007897,
+      "ref_noiseless": {
+        "e_exp": 24235.049782793652,
+        "ratio_exp": 0.9772746482798716,
+        "e_best": 10491.613084108641,
+        "best_ratio": 1.0,
+        "p_opt": 0.00439453125,
+        "frac_feasible": 0.772216796875,
+        "shots": 4096
+      }
+    },
+    "2": {
+      "e_exp": 39401.299513580074,
+      "ratio_exp": 0.9521966152548129,
+      "e_best": 10491.613084108641,
+      "best_ratio": 1.0,
+      "p_opt": 0.005126953125,
+      "frac_feasible": 0.49658203125,
+      "shots": 4096,
+      "transpiled_depth": 662,
+      "depth_2q": 224,
+      "n_2q_gates": 449,
+      "sim_time_s": 13.955731200054288,
+      "ref_noiseless": {
+        "e_exp": 18451.430928606904,
+        "ratio_exp": 0.9868381057729407,
+        "e_best": 10491.613084108641,
+        "best_ratio": 1.0,
+        "p_opt": 0.014892578125,
+        "frac_feasible": 0.833251953125,
+        "shots": 4096
+      }
+    },
+    "3": {
+      "e_exp": 44780.90017236093,
+      "ratio_exp": 0.9433012188728928,
+      "e_best": 10491.613084108641,
+      "best_ratio": 1.0,
+      "p_opt": 0.007568359375,
+      "frac_feasible": 0.467529296875,
+      "shots": 4096,
+      "transpiled_depth": 804,
+      "depth_2q": 268,
+      "n_2q_gates": 623,
+      "sim_time_s": 16.82500259997323,
+      "ref_noiseless": {
+        "e_exp": 19797.134137277724,
+        "ratio_exp": 0.9846129288104073,
+        "e_best": 10491.613084108641,
+        "best_ratio": 1.0,
+        "p_opt": 0.033935546875,
+        "frac_feasible": 0.926513671875,
+        "shots": 4096
+      }
+    }
+  },
+  "medium": {
+    "1": {
+      "e_exp": 485781.5103333942,
+      "ratio_exp": 0.9708787397004279,
+      "e_best": 16523.296759621473,
+      "best_ratio": 0.9999211761928722,
+      "p_opt": 0.0,
+      "frac_feasible": 0.385009765625,
+      "shots": 4096,
+      "transpiled_depth": 684,
+      "depth_2q": 224,
+      "n_2q_gates": 711,
+      "sim_time_s": 13622.679146299954,
+      "ref_noiseless": {
+        "e_exp": 169390.79963814706,
+        "ratio_exp": 0.9904601915671655,
+        "e_best": 15472.367054500617,
+        "best_ratio": 0.9999862183345677,
+        "p_opt": 0.0,
+        "frac_feasible": 0.812744140625,
+        "shots": 4096
+      }
+    }
+  }
+}

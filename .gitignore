@@ -1,0 +1,17 @@
+# Secrets — IBM Quantum API token, never commit
+ibm_token.txt
+
+# Python
+__pycache__/
+*.pyc
+
+# LaTeX build artifacts (paper compiles from source + committed figures/)
+*.aux
+*.log
+*.bbl
+*.blg
+*.out
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+paper/main.pdf

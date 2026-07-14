@@ -1,0 +1,79 @@
+\section{Discussion and Limitations}
+\label{sec:limitations}
+
+\textbf{Hydrological model error.} Assumption~\ref{as:linear} discards
+saturation clipping: a schedule that overfills a zone would, in reality,
+lose water to deep percolation rather than accumulate a quadratic stress
+penalty. The two mechanisms agree in sign (over-irrigation is bad) but not
+in magnitude, so the QUBO objective is a surrogate rather than an exact
+water-balance simulator. In the scarcity-dominated regime studied here
+(budget $K$ well below the unconstrained irrigation demand) optimal
+schedules stay below field capacity, so the \emph{upper} clipping bound
+never binds. The lower bound is a different matter: the optimal
+small-instance schedule deliberately sacrifices zone~3, driving it toward
+and below the wilting point (Fig.~\ref{fig:schedule}a) --- the
+sub-zero-deficit regime where the unclipped linear bucket is \emph{least}
+faithful, since real infiltration, root uptake, and capillary rise all
+change character near wilting. The approximation is therefore benign for
+the zones the optimizer protects, but only qualitative for the zone it
+triages away; validating optimized schedules through a full
+Richards-equation or HYDRUS-1D simulation, as calibrated for Khorezm by
+Forkutsa et al. \cite{forkutsa2009modeling}, remains future work.
+
+\textbf{Symmetric stress surrogate.} The quadratic
+$(M-T)^2$ stress term penalizes surplus and deficit moisture equally,
+whereas crop water-production functions are strongly asymmetric: FAO-56
+practice applies a piecewise stress coefficient $K_s$ that activates only
+once depletion exceeds the readily-available-water threshold, and
+over-wetting damages yield through different (aeration, leaching)
+mechanisms at different rates \cite{allen1998fao56,doorenbos1979yield}.
+The symmetric square is the price of remaining 2-local: a piecewise or
+one-sided penalty in the affine moisture state would introduce
+higher-order or non-polynomial terms requiring auxiliary qubits. Together
+with linearization (Assumption~\ref{as:linear}) these are the two modeling
+concessions made for quantum compatibility; neither is specific to QAOA
+--- any QUBO/Ising sampler inherits both.
+
+\textbf{Data granularity.} No public archive provides daily offtake logs
+for Uzbek WCAs, so canal windows, doses, and the initial depletion state
+are \emph{scenario} parameters grounded in documented practice
+\cite{adb2020uzbekistan,veldwisch2008cotton} rather than measured
+schedules; the meteorological forcing (NASA POWER) has a
+$0.5^\circ\times0.625^\circ$ native grid that assigns the same weather to
+all three zones, and SoilGrids carries its own mapping uncertainty
+\cite{soilgrids}. None of these caveats affect the structure of the QUBO
+since they shift coefficients, not couplings.
+
+\textbf{Penalty landscape compression.} Hard constraints enter through
+$\lambda_B$, and although Proposition~\ref{prop:penalty} keeps
+$\lambda_B$ an order of magnitude tighter than the generic prescription,
+the budget-violating majority of the hypercube still dominates the
+spectrum: near-optimal feasible states are compressed into a narrow energy
+band. This compresses the standard approximation ratio toward unity
+(motivating the optimality-gap metric of Section~\ref{sec:methods}) and, on
+hardware, means uniform bit-flip noise preferentially scatters samples
+into the high-penalty region.
+
+\textbf{NISQ depth and width.} The budget term couples every decision
+variable to the slack register, producing a near-complete interaction
+graph whose $R_{ZZ}$ layers route poorly on heavy-hex topologies; the
+transpiled two-qubit depth grows quickly with $L$, bounding useful depths
+to $L\lesssim 2$ on current devices for our 11-qubit instance. The
+constraint-preserving XY variant removes this term, but its
+Dicke-preparation overhead defines its own width frontier
+(Section~\ref{sec:xy}): neither ansatz escapes the depth budget of current
+devices beyond $n\approx 20$. Statevector
+optimization above $n\approx 25$ is likewise impractical classically, so
+variational parameters for larger instances would require transfer or
+extrapolation schemes \cite{galda2021transfer} rather than direct
+optimization.
+
+\textbf{Classical frontier, measured.} The scaling study of
+Section~\ref{sec:scaling} ran the practical classical frontier rather: branch-and-bound MIQP proves global optimality in seconds, and fixed-budget metaheuristic
+degradation is repaired by scaling the budget. Any future claim of
+quantum utility for this problem family must therefore be made against
+commodity exact solvers under realistic time budgets --- including warm
+starts and re-planning loops --- not against fixed-budget heuristics.
+The scaling ladder itself has one synthetic element: zones beyond the
+three measured fields reuse the zone-1 weather (one MERRA-2 cell) with per-site SoilGrids soil, so rung-to-rung heterogeneity is
+soil-driven by construction.

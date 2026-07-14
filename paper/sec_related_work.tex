@@ -1,0 +1,31 @@
+\section{Related Work}
+
+\subsection{Classical Irrigation Management Systems}
+The transition from calendar-based irrigation to precision agriculture has been largely driven by the integration of IoT sensor networks and classical computational optimization \cite{abioye2020review}. In contemporary agricultural management systems, crop water requirements are typically forecasted using established meteorological baselines, such as the FAO Penman--Monteith method, and subsequently fed into decision-support systems \cite{allen1998fao56,fao_cropwat}. 
+
+To optimize these scheduling decisions, classical frameworks rely heavily on metaheuristic algorithms, primarily Genetic Algorithms (GA), Particle Swarm Optimization (PSO), and Ant Colony Optimization (ACO). While these classical solvers perform adequately for isolated fields with continuous, on-demand water access, they encounter critical limitations when applied to the operational realities of Central Asian hydrology. Specifically, when irrigation schedules must respect rigid, multi-day canal rotational windows and account for the continuous ``moisture memory'' of the soil, the decision variables become densely coupled across time and space \cite{adb2020uzbekistan}.
+
+This spatiotemporal coupling makes the scheduling task a densely
+interacting binary optimization problem: the configuration space grows as
+$2^{ZD}$ and the moisture-memory terms couple every pair of decision days
+within a zone. The metaheuristic literature reports sensitivity to
+premature convergence in flat penalty landscapes and substantial tuning
+effort for constrained instances \cite{maier2014metaheuristics,nguyen2017irrigation,zhang2022canal}.
+We caution, however, against reading such reports as evidence of
+intractability at operational sizes: our own scaling experiments
+(Section~\ref{sec:scaling}) show that modern branch-and-bound MIQP solvers
+prove global optimality in seconds for instances well beyond current
+quantum-hardware reach, and that metaheuristic degradation under a fixed
+evaluation budget disappears when the budget scales with instance size.
+The open question for this problem family is therefore not present-day
+classical hardness but whether a physically faithful encoding can ride
+improving quantum hardware into regimes --- stochastic recourse
+formulations, tighter re-planning loops, or much larger networks --- where
+the classical toolchain becomes the binding constraint.
+
+\subsection{Quantum Optimization in Agriculture}
+To address the intractable scaling of dense combinatorial problems, the Quantum Approximate Optimization Algorithm (QAOA) has emerged as a leading hybrid-variational heuristic designed for Noisy Intermediate-Scale Quantum (NISQ) devices \cite{farhi2014qaoa}. By natively mapping discrete decision variables to qubits and encoding constraints as interacting terms in a cost Hamiltonian, QAOA offers a fundamentally different computational approach to traversing complex penalty landscapes.
+
+While the theoretical foundations of mapping NP-hard problems to Quadratic Unconstrained Binary Optimization (QUBO) frameworks are well-established in the literature, the intersection of QAOA and precision agriculture remains an underexplored niche. Recent systematic reviews of quantum utility in agriculture have primarily focused on continuous-variable tasks, such as Variational Quantum Eigensolvers (VQE) for chemical fertilizer design, or Quantum Machine Learning (QML) for crop yield prediction.
+
+The limited existing work on quantum resource allocation in agriculture typically relies on highly abstracted, uncoupled benchmark graphs that ignore the physics of the soil. Specifically, prior applications lack the integration of temporal soil-moisture memory and spatial drainage --- the couplings that give the problem its dense pairwise structure. This paper fills that explicit gap by introducing a physics-grounded QUBO formulation that naturally inherits cross-day coupling from linear hydrological dynamics, providing a rigorously benchmarked QAOA implementation --- with an honest classical baseline --- tailored to the strict operational constraints of Central Asian irrigation networks.

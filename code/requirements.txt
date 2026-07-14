@@ -1,0 +1,8 @@
+numpy
+pandas
+matplotlib
+scipy
+requests
+qiskit
+qiskit-aer
+qiskit-ibm-runtime

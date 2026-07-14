@@ -1,0 +1,92 @@
+{
+  "backend": "ibm_fez",
+  "small": {
+    "2": {
+      "e_exp": 45186.748049265625,
+      "gap_exp": 3.306939999313235,
+      "e_best": 10491.613084108647,
+      "best_gap": 0.0,
+      "e_best_feasible": 10491.613084108647,
+      "best_feasible_gap": 0.0,
+      "p_opt": 0.00634765625,
+      "frac_feasible": 0.24951171875,
+      "shots": 4096,
+      "job_id": "d98clbif47jc73a7olgg",
+      "transpiled_depth": 677,
+      "depth_2q": 217,
+      "n_2q_gates": 253,
+      "calibration": "2026-07-10 19:18:11+09:00",
+      "usage_s": 3.0
+    },
+    "1": {
+      "e_exp": 32196.57245104861,
+      "gap_exp": 2.068791442549083,
+      "e_best": 10491.613084108647,
+      "best_gap": 0.0,
+      "e_best_feasible": 10491.613084108647,
+      "best_feasible_gap": 0.0,
+      "p_opt": 0.00927734375,
+      "frac_feasible": 0.3828125,
+      "shots": 4096,
+      "job_id": "d98cpicqp3as739spoog",
+      "transpiled_depth": 511,
+      "depth_2q": 163,
+      "n_2q_gates": 181,
+      "calibration": "2026-07-10 19:28:22+09:00",
+      "usage_s": 3.0
+    },
+    "3": {
+      "e_exp": 51041.10736828879,
+      "gap_exp": 3.864943737355252,
+      "e_best": 10491.613084108647,
+      "best_gap": 0.0,
+      "e_best_feasible": 10491.613084108647,
+      "best_feasible_gap": 0.0,
+      "p_opt": 0.007080078125,
+      "frac_feasible": 0.22509765625,
+      "shots": 4096,
+      "job_id": "d98cpj0tcv6s73dlvghg",
+      "transpiled_depth": 842,
+      "depth_2q": 266,
+      "n_2q_gates": 323,
+      "calibration": "2026-07-10 19:28:22+09:00",
+      "usage_s": 3.0
+    }
+  },
+  "medium": {
+    "2": {
+      "e_exp": 1506122.834232269,
+      "gap_exp": 97.76417756298511,
+      "e_best": 17320.047128583756,
+      "best_gap": 0.13576407655931852,
+      "e_best_feasible": 17320.047128583756,
+      "best_feasible_gap": 0.13576407655931852,
+      "p_opt": 0.0,
+      "frac_feasible": 0.013427734375,
+      "shots": 4096,
+      "job_id": "d98clc8tcv6s73dlvb4g",
+      "transpiled_depth": 3029,
+      "depth_2q": 1061,
+      "n_2q_gates": 1527,
+      "calibration": "2026-07-10 19:18:11+09:00",
+      "usage_s": 4.0
+    },
+    "1": {
+      "e_exp": 1357785.5072388235,
+      "gap_exp": 88.03694033544042,
+      "e_best": 15636.209325359203,
+      "best_gap": 0.02534621952595925,
+      "e_best_feasible": 15636.209325359203,
+      "best_feasible_gap": 0.02534621952595925,
+      "p_opt": 0.0,
+      "frac_feasible": 0.02001953125,
+      "shots": 4096,
+      "job_id": "d98cpjl2su3c739j4fk0",
+      "transpiled_depth": 2473,
+      "depth_2q": 875,
+      "n_2q_gates": 1182,
+      "calibration": "2026-07-10 19:28:22+09:00",
+      "usage_s": 4.0
+    }
+  }
+}

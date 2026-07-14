@@ -1,0 +1,209 @@
+\appendices
+
+\section{Complete QUBO Derivation}
+\label{app:derivation}
+
+\subsection{Expansion of the stress term}
+Fix a zone $z$ and abbreviate $\chi_d:=\sum_{d'\le d,\,(z,d')\in\mathcal{W}}
+x_{z,d'}$, so that $M_{z,d}-T_{z,d}=a\chi_d+\delta_{z,d}$ by
+\eqref{eq:closedform}. Then
+\begin{equation}
+    \sum_{d=1}^{D} w_{z,d}\big(a\chi_d+\delta_{z,d}\big)^2
+    = \sum_{d=1}^{D} w_{z,d}\Big[a^2\chi_d^2
+    + 2a\,\delta_{z,d}\,\chi_d + \delta_{z,d}^2\Big].
+\end{equation}
+Using idempotency $x^2=x$ of binary variables,
+\begin{equation}
+    \chi_d^2 = \sum_{d'\le d} x_{z,d'}
+    \;+\; 2\!\!\sum_{d'<d''\le d}\!\! x_{z,d'}x_{z,d''},
+\end{equation}
+where all sums run over indices in $\mathcal{W}$. Exchanging the order of
+summation between the observation day $d$ and the decision days $d',d''$
+(a decision on day $d'$ affects every observation day $d\ge d'$; a pair
+$(d',d'')$ with $d'<d''$ affects every $d\ge d''$) yields
+\begin{align}
+    \sum_d w_{z,d}\,a^2\chi_d^2
+    ={}& a^2\sum_{d'} S_{z,d'}\,x_{z,d'} \nonumber\\
+    &+ 2a^2\!\!\sum_{d'<d''}\!\! S_{z,d''}\,x_{z,d'}x_{z,d''},\\
+    \sum_d w_{z,d}\,2a\,\delta_{z,d}\chi_d
+    ={}& 2a \sum_{d'} V_{z,d'}\,x_{z,d'},
+\end{align}
+with $S_{z,d'}=\sum_{d\ge d'} w_{z,d}$ and
+$V_{z,d'}=\sum_{d\ge d'} w_{z,d}\,\delta_{z,d}$ as in the main text, giving
+\eqref{eq:stress-qubo} with additive constant
+$\sum_{z,d} w_{z,d}\,\delta_{z,d}^2$.
+
+\subsection{QUBO coefficient tables}
+Index the $n_x=|\mathcal{W}|$ decision variables by $i=(z,d)$ and the $m$
+slack bits by $k$. Writing
+$H=\sum_i \ell_i x_i + \sum_{i<j} q_{ij}x_i x_j + \mathrm{const}$, the
+nonzero coefficients of \eqref{eq:total} are:
+\begin{align}
+    \ell_{(z,d')} &= c_w a + a^2 S_{z,d'} + 2a V_{z,d'}
+        + \lambda_B(1-2K), \\
+    \ell_{y_k} &= \lambda_B\, c_k(c_k - 2K), \\
+    q_{(z,d'),(z,d'')} &= 2a^2 S_{z,\max(d',d'')} + 2\lambda_B
+        + \lambda_T\,[\,|d'-d''|=1\,], \\
+    q_{(z,d),(z',d)} &= \lambda_S\,[\,(z,z')\in\mathcal{E}\,] + 2\lambda_B, \\
+    q_{(z,d),(z',d'')} &= 2\lambda_B \qquad (z\ne z',\, d\ne d''), \\
+    q_{(z,d),y_k} &= 2\lambda_B\, c_k, \qquad
+    q_{y_k,y_{k'}} = 2\lambda_B\, c_k c_{k'},
+\end{align}
+where $[\cdot]$ is the Iverson bracket and the slack coefficients are
+$c_k=2^k$ for $k<m-1$, $c_{m-1}=K-2^{m-1}+1$ with
+$m=\lceil\log_2(K{+}1)\rceil$, so that
+$s(y)=\sum_k c_k y_k$ ranges exactly over $\{0,\dots,K\}$
+\cite{lucas2014ising}. The budget expansion also contributes the constant
+$\lambda_B K^2$.
+
+\subsection{Non-uniform doses}
+If zone doses $a_z$ differ, the budget constraint
+$\sum_{z,d} a_z x_{z,d}\le B$ is first rescaled by the greatest common
+divisor $g$ of $\{a_z\}$ (doses being set by hydromodule norms in multiples
+of $10\,\mathrm{mm}$ in practice), giving integer coefficients
+$u_z=a_z/g$ and budget $K=\lfloor B/g\rfloor$; the slack register then
+requires $m=\lceil\log_2(K{+}1)\rceil$ qubits and the stress-term algebra
+carries through with $a\to a_z$ throughout. All expressions remain 2-local.
+
+\subsection{Proof of Proposition~\ref{prop:penalty}}
+Suppose $(x,y)$ violates the budget, $N:=\sum_i x_i > K$. Since the slack
+satisfies $s(y)\ge 0$, the penalty argument is $t:=N+s(y)-K\ge 1$. Remove
+any active event $i$ (set $x_i\to 0$). The objective changes by
+$-\ell_i-\sum_{j\ne i} q_{ij}x_j \le -\ell_i \le \max(0,-\min_i \ell_i)$,
+using $q_{ij}\ge 0$; the penalty changes by
+$\lambda_B\big[(t-1)^2-t^2\big]=-\lambda_B(2t-1)\le-\lambda_B$. Hence each
+removal strictly lowers $H$ whenever
+$\lambda_B>\max(0,-\min_i\ell_i)$. Iterating until $\sum_i x_i = K$ and
+re-choosing the slack so that $s(y)=K-\sum_i x_i$ (possible since $s$
+ranges over $\{0,\dots,K\}$, and $y$ does not appear in
+$H_{\mathrm{obj}}$) produces a strictly better feasible configuration.
+Therefore no budget-violating configuration is a global minimizer.
+\hfill$\square$
+
+The same argument applied to a feasible $x$ with misconfigured slack
+($t\neq 0$) shows the optimal $y$ always zeroes the penalty. We set
+$\lambda_B=1.1\times\max(1,-\min_i\ell_i)$ per instance.
+
+\subsection{Ising mapping}
+Substituting $x_i=(1-Z_i)/2$ into
+$H=\sum_i \ell_i x_i+\sum_{i<j}q_{ij}x_ix_j+c$:
+\begin{align}
+    J_{ij} &= \frac{q_{ij}}{4}, \qquad
+    h_i = -\frac{\ell_i}{2} - \frac{1}{4}\sum_{j\ne i} q_{ij}, \\
+    E_0 &= c + \frac{1}{2}\sum_i \ell_i + \frac{1}{4}\sum_{i<j} q_{ij}.
+\end{align}
+Every term of \eqref{eq:total} is at most quadratic in $x$, hence
+$H_C$ in \eqref{eq:ising} is exactly 2-local: the QAOA phase separator
+$e^{-i\gamma H_C}$ compiles to $\binom{n}{2}$-bounded $R_{ZZ}$ rotations
+(one per nonzero $J_{ij}$) and $n$ single-qubit $R_Z$ rotations, with no
+Trotter error at any depth $L$. Before compilation we normalize $H_C$ by
+$\max(\max_i|h_i|,\max_{i<j}|J_{ij}|)$, which rescales the variational
+landscape without changing the minimizer.
+
+\section{The Constraint-Preserving XY-Mixer Variant}
+\label{app:xy}
+
+This appendix derives the XY-mixer variant of Section~\ref{sec:xy-methods}.
+
+\subsection{Restriction to the weight-$K$ manifold}
+Let $B_K=\{x\in\{0,1\}^{n_x}:\sum_i x_i=K\}$ with
+$\dim B_K=\binom{n_x}{K}$. The restriction of the search to $B_K$ is
+exact if and only if the constrained optimum saturates the budget,
+$\min_{x\in B_K}H_{\mathrm{obj}}(x)=\min_{\sum x\le K}H_{\mathrm{obj}}(x)$.
+This premise is \emph{instance-dependent} and must be checked: we verify
+it by exhaustive enumeration for the small ($\binom{9}{2}=36$ states) and
+medium ($\binom{18}{4}=3060$ states) instances, whose penalized-QUBO
+optima contain exactly $K$ events. It can fail when water is less scarce:
+the large-tier optimum uses only $6$ of $K=8$ permitted events, so a
+weight-restricted search there would require running the ansatz on a
+ladder of manifolds $B_0,\dots,B_K$ (or an inequality-preserving mixer),
+at $K{+}1$ times the sampling cost.
+
+\subsection{The mixer preserves Hamming weight}
+For an edge $(i,j)$ define
+$U_{ij}(\beta)=\exp[-i\beta(X_iX_j+Y_iY_j)/2]$. In the two-qubit
+computational basis, $(X_iX_j+Y_iY_j)/2$ annihilates
+$\ket{00}$ and $\ket{11}$ and acts as the Pauli-$X$ operator on the
+$\{\ket{01},\ket{10}\}$ block, so
+\begin{equation}
+    U_{ij}(\beta)\big|_{\{\ket{01},\ket{10}\}} =
+    \begin{pmatrix} \cos\beta & -i\sin\beta\\
+                    -i\sin\beta & \cos\beta \end{pmatrix},
+\end{equation}
+and $U_{ij}(\beta)$ is the identity on $\ket{00}$ and $\ket{11}$.
+Equivalently, $[X_iX_j+Y_iY_j,\; \sum_k Z_k]=0$, so each factor --- and
+therefore any ordered product of factors --- commutes with total Hamming
+weight. The mixer layer used here is the brickwork ring product
+\begin{equation}
+    U_M(\beta)=\!\!\prod_{(i,j)\in\mathcal{R}}\!\! U_{ij}(\beta),\qquad
+    \mathcal{R}=\text{even pairs, odd pairs, seam},
+    \label{eq:xy-ring}
+\end{equation}
+over the cycle $0\to1\to\dots\to n_x{-}1\to0$. Since adjacent
+transpositions generate the full symmetric group, repeated layers of
+\eqref{eq:xy-ring} connect every pair of states in $B_K$: the ansatz
+is ergodic on the feasible manifold \cite{hadfield2019qaoa,wang2020xy}.
+The phase layer applies the diagonal $H_{\mathrm{obj}}$ (QUBO
+coefficients of Appendix~\ref{app:derivation} with
+$\lambda_B=0$ and no slack variables), normalized as in the standard
+ansatz.
+
+\subsection{Initial state and circuit identity}
+The initial state is the Dicke state
+$\ket{D^{n_x}_K}=\binom{n_x}{K}^{-1/2}\sum_{x\in B_K}\ket{x}$, prepared
+with the deterministic, ancilla-free construction of B\"artschi and
+Eidenbenz \cite{bartschi2019dicke} ($O(K n_x)$ two-qubit gates, depth
+$O(n_x)$). Because the cost layer is diagonal and the mixer layer is
+implemented \emph{as the ordered product} \eqref{eq:xy-ring} both in
+the ideal simulator and in the compiled circuit
+(\texttt{XXPlusYY} gates), simulator and hardware realize the same
+unitary with no Trotter error at any depth. We verified numerically that
+(i) the prepared state matches the uniform weight-$K$ superposition,
+(ii) the full circuit statevector matches the subspace simulator with
+overlap $>1-10^{-9}$, and (iii) amplitude leakage out of $B_K$ is
+$<10^{-9}$.
+
+\subsection{Scoring convention under hardware noise}
+Physical noise (bit flips, amplitude damping, readout error) does not
+respect weight conservation, so hardware histograms contain strings
+outside $B_K$. For all reported XY metrics such samples are scored with
+the penalized Hamiltonian at the optimal slack setting,
+\begin{equation}
+    E(x) = H_{\mathrm{obj}}(x)
+    + \lambda_B\,\max\Big(0,\sum_i x_i - K\Big)^{2},
+\end{equation}
+which coincides with $\min_y H(x,y)$ over the slack register of the
+standard formulation (the slack absorbs $\sum_i x_i<K$ exactly, cf.\ the
+proof of Proposition~\ref{prop:penalty}). XY and standard-ansatz energies
+are therefore reported on the same scale, and a leaked string can never
+be scored better than a feasible one of equal objective value.
+
+\section{Instance Construction from Field Data}
+\label{app:instance}
+
+Deterministic inputs entering $\Phi_{z,d}$ and $\delta_{z,d}$ are computed
+from the data sources of Section~\ref{sec:methods} as follows.
+Reference evapotranspiration $\mathrm{ET}^0$ is computed daily with the
+FAO-56 Penman--Monteith equation \cite{allen1998fao56} from NASA POWER
+(MERRA-2) 2-m temperature extrema, relative humidity, wind speed, and
+all-sky surface shortwave irradiance \cite{nasapower}; crop
+evapotranspiration is $\mathrm{ET}^c=K_c\,\mathrm{ET}^0$ with the FAO-56
+single-coefficient cotton curve ($K_{c,\mathrm{ini}}=0.35$,
+$K_{c,\mathrm{mid}}=1.18$, $K_{c,\mathrm{end}}=0.60$; stage lengths
+30/50/60/55 days from mid-April sowing). Effective precipitation uses the
+CROPWAT fixed-percentage method, $P^{\mathrm{eff}}=0.8P$
+\cite{fao_cropwat}. Capillary rise is fixed at the mid-season mean
+$G=1.5$ mm\,day$^{-1}$ measured for Khorezm cotton fields with water
+tables at 0.9--1.6 m by Forkutsa et al. \cite{forkutsa2009modeling}.
+Total available water per zone,
+$\mathrm{TAW}_z=(\theta^{\mathrm{FC}}_z-\theta^{\mathrm{WP}}_z)Z_r$ with
+$Z_r=1.0$ m, uses SoilGrids~2.0 volumetric water contents at $-33$ kPa and
+$-1500$ kPa, thickness-weighted over 0--100 cm \cite{soilgrids}. Stress
+weights $w_{z,d}$ equal the FAO-33 yield-response factor of the
+phenological stage on day $d$ \cite{doorenbos1979yield}. The depletion
+fraction is $\rho=0.65$ (FAO-56, cotton). Initial state
+$M_{z,0}=\mathrm{TAW}_z-0.6\,\rho\,\mathrm{TAW}_z$ (60\% of readily available
+water depleted) defines the scheduling scenario. Canal windows follow the
+staggered offtake rotation documented for WCA-managed distributaries in
+Khorezm \cite{adb2020uzbekistan,veldwisch2008cotton}, with adjacent windows
+overlapping by one day due to canal capacity transitions.

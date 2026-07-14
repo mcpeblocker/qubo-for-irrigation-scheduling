@@ -1,0 +1,88 @@
+\documentclass[journal]{IEEEtran}
+
+% --- Packages ---
+\usepackage[T1]{fontenc}          % proper font encoding (accents, hyphenation)
+\usepackage{amsmath,amssymb}      % math
+\usepackage{physics}              % quantum notation (\ket, \bra, ...)
+\usepackage{graphicx}             % figures
+\usepackage{booktabs}             % professional table rules
+\usepackage{amsthm}               % theorem environments
+\usepackage{cite}                 % IEEE-style citation sorting/compression
+\usepackage[hidelinks]{hyperref}  % hyperlinks (load last)
+
+\newtheorem{assumption}{Assumption}
+\newtheorem{proposition}{Proposition}
+
+\begin{document}
+
+% --- Title ---
+\title{A Physics-Grounded QUBO Encoding of Irrigation Scheduling for QAOA}
+
+% --- Authors and affiliations ---
+\author{Alisher~Ortikov and Alisher~Ilhamov%
+\thanks{July~14,~2026.}%
+\thanks{A. Ortikov is with the School of Computing, KAIST, Daejeon, Republic of Korea (e-mail: mcpeblocker@kaist.ac.kr). (Corresponding author: Alisher Ortikov.)}%
+\thanks{A. Ilhamov is with Westminster International University in Tashkent, Tashkent, Uzbekistan (e-mail: alisherilhamov44@gmail.com).}}
+
+\maketitle
+
+% --- Abstract ---
+\begin{abstract}
+Rotational irrigation scheduling in water-scarce Central Asia is a densely
+coupled combinatorial problem: soil-moisture memory links each irrigation
+decision to all later days within a zone, field adjacency couples zones on
+overlapping window days, and rigid canal rotations quantize water delivery
+in time. We formulate it as a Quadratic Unconstrained Binary Optimization
+(QUBO) by linearizing the root-zone water balance, so the quadratic
+crop-stress objective generates the physical couplings as 2-local Ising
+interactions with no higher-order terms; only the water-budget constraint
+requires an artificial all-to-all penalty, which we certify with an
+instance-adaptive weight bound an order of magnitude tighter than generic
+prescriptions. Every instance is built from observed data for a cotton
+district in Khorezm, Uzbekistan: NASA POWER meteorology, FAO-56
+Penman--Monteith evapotranspiration, SoilGrids~2.0 hydraulics, measured
+capillary fluxes, and documented canal-rotation windows that enter as
+qubit-count reductions. We benchmark four tiers --- exact solvers,
+matched-budget heuristics, ideal-statevector quantum approximate
+optimization algorithm (QAOA), and noise-model plus IBM
+Heron execution --- and add a scaling study on soil instances up to 584
+variables. Exact branch-and-bound proves optimality in seconds through 150
+variables, and heuristic degradation at fixed evaluation budget is repaired
+by scaling the budget, so no classical scalability wall appears at
+deployment-relevant sizes, and none is claimed. On hardware, the
+informative signal is optimum-sampling enrichment over uniform sampling. We
+claim no quantum advantage; we deliver a physically grounded,
+data-complete, reproducible encoding of a societally critical scheduling
+problem for the quantum-utility era.
+\end{abstract}
+
+% --- Keywords ---
+\begin{IEEEkeywords}
+Combinatorial optimization, irrigation scheduling, near-term quantum
+devices, quadratic unconstrained binary optimization (QUBO), quantum
+approximate optimization algorithm (QAOA), quantum computing.
+\end{IEEEkeywords}
+
+% --- Main paper body (split into separate files) ---
+\input{sec_introduction}
+\input{sec_related_work}
+\input{sec_problem_formulation}
+\input{sec_methods}
+\input{sec_results}
+\input{sec_limitations}
+\input{sec_conclusion}
+
+% --- Appendices ---
+\input{app_derivation}
+\input{app_experiments}
+
+% --- Acknowledgment ---
+\input{sec_acknowledgments}
+
+% --- References ---
+\bibliographystyle{IEEEtran}
+\bibliography{refs}
+
+% References are stored in paper/refs.bib (BibTeX).
+
+\end{document}

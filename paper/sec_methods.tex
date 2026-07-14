@@ -1,0 +1,154 @@
+\section{Methods}
+\label{sec:methods}
+
+We evaluate the formulation of Section~\ref{sec:formulation} on problem
+instances built entirely from observed field data, benchmarked across four
+tiers of solvers: exact enumeration, classical heuristics, idealized QAOA,
+and noisy/hardware QAOA.
+
+\subsection{Real-Data Problem Instances}
+\label{sec:instances}
+All instances describe three adjacent cotton fields along a distributary of
+the Shavat canal system near Urgench, Khorezm province, Uzbekistan
+(41.55--41.59$^\circ$N, 60.58--60.66$^\circ$E) during the 2024 growing
+season (sowing 15 April). Daily meteorology (2-m temperature extrema,
+relative humidity, wind speed, all-sky shortwave irradiance, precipitation)
+is taken from the NASA POWER agroclimatology archive (MERRA-2 assimilation)
+\cite{nasapower}; reference evapotranspiration is computed with the FAO-56
+Penman--Monteith equation \cite{allen1998fao56}, giving a season mean
+$\mathrm{ET}^0=7.6$ mm\,day$^{-1}$ and 93 mm of season precipitation ---
+the extreme aridity that makes Khorezm scheduling unforgiving. Zone-level
+soil water constants derive from SoilGrids 2.0 \cite{soilgrids} at the
+three field locations
+($\mathrm{TAW}\in\{118,106,95\}$ mm over a 1.0 m root zone), and the
+capillary-rise flux uses the mid-season mean measured in Khorezm cotton
+fields with shallow water tables \cite{forkutsa2009modeling}. Full
+parameter provenance is tabulated in Appendix~\ref{app:instance}.
+
+The scheduling horizon covers peak crop water demand (July, flowering
+stage) with staggered 3-day canal windows per zone, overlapping by one day,
+following documented WCA rotation practice
+\cite{adb2020uzbekistan,veldwisch2008cotton}. Three tiers are used:
+\emph{small} ($D=7$, one rotation, $K=2$; $9$ decision $+\,2$ slack $=11$
+qubits), \emph{medium} ($D=14$, two rotations, $K=4$; $18+3=21$ qubits),
+and \emph{large} ($D=28$, four rotations, $K=8$; $36+4=40$ variables,
+classical solvers only). For the classical scaling study
+(Section~\ref{sec:scaling}) this ladder is extended to
+$n\in\{77,150,295,584\}$ by adding zones along the Urgench--Khiva
+irrigation corridor and further rotation cycles: SoilGrids~2.0 is sampled
+at 24 field locations, zones are grouped into parallel
+three-zone distributary branches with the same staggered windows, and
+zones beyond the original three reuse the zone-1 meteorological forcing
+--- justified because the three base zones already share a single MERRA-2
+grid cell, i.e.\ zone heterogeneity at this spatial scale comes from soil,
+not weather (Section~\ref{sec:limitations}).
+
+\subsection{Classical Baselines}
+\label{sec:classical-methods}
+For $n\le 21$ the global optimum is obtained by vectorized exhaustive
+enumeration, which also certifies (per Proposition~\ref{prop:penalty}) that
+the penalized optimum is budget-feasible. Heuristic baselines are:
+\begin{enumerate}
+    \item \textbf{Greedy agronomic rule}: the FAO irrigation-trigger
+    heuristic used in operational practice --- each day, irrigate the most
+    depleted zone whose window is open, whenever depletion exceeds the
+    readily-available-water threshold $\rho\cdot\mathrm{TAW}$
+    \cite{allen1998fao56}, subject to the budget and one offtake per day.
+    This mimics the decision process of a local farm manager.
+    \item \textbf{Simulated annealing (SA)} \cite{kirkpatrick1983sa}:
+    single-flip Metropolis on the full QUBO with geometric cooling;
+    the initial temperature is calibrated to the mean uphill move size of
+    each instance.
+    \item \textbf{Genetic algorithm (GA)} \cite{goldberg1989ga}: the
+    standard metaheuristic of the classical irrigation-scheduling
+    literature \cite{zhang2022canal,nguyen2017irrigation}; population 50,
+    tournament selection (size 3), uniform crossover, bit-flip mutation at
+    rate $1/n$, elitism of 2.
+    \item \textbf{Exact MIQP}: branch-and-bound with presolve and cutting
+    planes on the hard-constrained formulation
+    $\min_x H_{\mathrm{obj}}(x)$ subject to $\sum_i x_i\le K$,
+    $x\in\{0,1\}^{|\mathcal{W}|}$ (Gurobi~13.0 \cite{gurobi}, falling back
+    to SCIP~10.0 \cite{scip} where the available license's size limit
+    binds), whose optimum coincides with the penalized-QUBO optimum by
+    Proposition~\ref{prop:penalty}; agreement with exhaustive enumeration
+    is verified at $n=11$ and $n=21$. This solver both certifies ground
+    truth for the scaling ladder and represents the practical classical
+    frontier for deployment.
+\end{enumerate}
+SA and GA operate on the same $n$-bit search space (decision plus slack
+bits) as the quantum solvers and receive an identical budget of
+$2\times10^4$ objective evaluations, repeated over 20 seeds; the scaling
+study additionally reports GA at a $10\times$ budget to separate
+budget-division effects from genuine hardness (Section~\ref{sec:scaling}).
+
+\subsection{Quantum Pipeline}
+\label{sec:quantum-methods}
+The QAOA ansatz \cite{farhi2014qaoa} alternates the diagonal cost unitary
+$e^{-i\gamma_k H_C}$ (see \eqref{eq:ising}, coefficients normalized by
+$\max(\max_i|h_i|,\max_{ij}|J_{ij}|)$) with the transverse-field mixer
+$e^{-i\beta_k \sum_i X_i}$, applied to $\ket{+}^{\otimes n}$ at depths
+$L\le 5$ (small instance) and $L\le 2$ (medium). Because $H_C$ is diagonal, ideal simulation is performed with an
+exact statevector propagator that applies cost layers as elementwise
+phases; we verified it reproduces the compiled Qiskit circuit
+\cite{qiskit2024} amplitude-for-amplitude. Variational parameters are
+optimized with COBYLA \cite{powell1994cobyla} from a linear-ramp
+(annealing-inspired) initialization \cite{zhou2020qaoa} plus five random
+restarts.
+
+Noisy execution follows the \emph{parameter transfer} paradigm
+\cite{galda2021transfer}: parameters optimized on the ideal simulator are
+frozen, and only sampling is performed on noisy devices, avoiding
+hardware-in-the-loop optimization overhead. Noise-model simulation uses
+Qiskit Aer with the calibrated noise model (basis gates, coupling map,
+$T_1/T_2$, and readout errors) of \texttt{FakeFez}, a 156-qubit IBM Heron
+r2 processor snapshot of the same architecture as the
+\texttt{ibm\_fez} device used for all hardware runs, so that noise-model
+and hardware results are architecturally comparable; transpilation is at
+optimization level 3, and a noiseless shot-based run of the \emph{same
+transpiled circuit} isolates sampling noise from device noise. Hardware
+runs execute on \texttt{ibm\_fez} via the Qiskit Runtime
+\texttt{SamplerV2} with XY4 dynamical decoupling \cite{viola1999dd} and
+gate/measurement twirling \cite{wallman2016twirling}, 4096 shots.
+
+\subsection{Constraint-Preserving XY-Mixer Variant}
+\label{sec:xy-methods}
+Beyond the standard transverse-field ansatz, we derive and evaluate a
+constraint-preserving variant in the quantum alternating operator ansatz
+framework \cite{hadfield2019qaoa,wang2020xy}. Its full
+derivation is given in Appendix~\ref{app:xy}. In the scarcity regime the
+budget binds --- we verify by exhaustive enumeration that the small- and
+medium-instance optima contain exactly $K$ irrigation events --- so the
+search may be restricted to the Hamming-weight-$K$ manifold
+$B_K=\{x\in\{0,1\}^{|\mathcal{W}|}:\sum_i x_i=K\}$. (This premise must be
+checked per instance: the large-tier optimum uses only 6 of $K=8$ events,
+so there the restriction would require a weight ladder; see
+Appendix~\ref{app:xy}.) The cost Hamiltonian is then
+$H_{\mathrm{obj}}$ alone: the budget penalty \emph{and its slack register
+disappear}, shrinking 11 qubits to 9 (small) and 21 to 18 (medium) and
+collapsing the interaction graph from near-complete to the physical
+couplings only. The mixer is an ordered product of two-qubit XY rotations
+$U_{ij}(\beta)=\exp[-i\beta(X_iX_j+Y_iY_j)/2]$ over a brickwork ring,
+each of which exchanges amplitude only between equal-weight bitstrings,
+so the evolution never leaves $B_K$; the initial state is the Dicke state
+$\ket{D^{|\mathcal{W}|}_K}$ (uniform over $B_K$), prepared with the
+deterministic construction of B\"artschi and Eidenbenz
+\cite{bartschi2019dicke}. The ideal simulator applies exactly the same
+ordered product as the compiled circuit, so no Trotter approximation is
+involved at any depth; we verified simulator and circuit agree
+amplitude-for-amplitude with zero leakage out of $B_K$. Hardware
+execution uses the identical protocol as the standard ansatz (parameter
+transfer, XY4 dynamical decoupling, gate and measurement twirling, 4096
+shots). Because hardware noise \emph{does} break weight conservation,
+samples that leak out of $B_K$ are scored with the penalized Hamiltonian
+at the optimal slack setting,
+$H_{\mathrm{obj}}+\lambda_B\max(0,\textstyle\sum_i x_i-K)^2$, the same
+energy scale as the standard-ansatz metrics.
+
+\subsection{Metrics}
+Solution quality is reported as the normalized approximation ratio
+$r=(E_{\max}-E)/(E_{\max}-E_{\min})\in[0,1]$ computed against the
+enumerated spectrum extrema, together with the relative optimality gap
+$(E-E_{\min})/|E_{\min}|$, the probability $P_{\mathrm{opt}}$ of sampling
+the exact optimizer, the mean best-of-4096-shots energy, and the feasible
+(budget-respecting) fraction of samples. For sampled distributions
+$E=\langle H\rangle$ is the empirical mean energy.

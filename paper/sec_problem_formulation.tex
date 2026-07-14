@@ -1,0 +1,219 @@
+\section{Problem Formulation}
+\label{sec:formulation}
+
+We formalize rotational irrigation scheduling as a Quadratic Unconstrained
+Binary Optimization (QUBO) problem. The guiding principle is that the
+\emph{physical} couplings of the irrigated field --- soil-moisture memory
+within each zone and same-day interaction between adjacent zones --- must
+emerge from the hydrology rather than be imposed by hand. Two modeling
+concessions are made for quantum compatibility: (i) the soil-water balance
+is linearized (Assumption~\ref{as:linear}), which keeps the resulting
+Hamiltonian 2-local, and (ii) crop water stress is penalized by a
+\emph{symmetric} quadratic deviation from the moisture target, whereas
+real crop response is asymmetric --- operational FAO-56 practice applies a
+piecewise stress coefficient $K_s$ that activates only under deficit
+\cite{allen1998fao56}. We return to both concessions in
+Section~\ref{sec:limitations}. One further coupling is \emph{not} physical:
+the water-budget constraint enters as a quadratic penalty that couples
+every decision variable to every other and to the slack register
+(Section~\ref{sec:qubo-total}), and this artificial all-to-all term ---
+not the hydrology --- dominates the hardware routing cost
+(Section~\ref{sec:results}). Full derivations are deferred to
+Appendix~\ref{app:derivation}.
+
+\subsection{Decision Variables and Operational Constraints}
+Consider $Z$ agricultural zones (fields served by a common distributary
+canal) scheduled over a horizon of $D$ days, chosen to span one rotation
+cycle of the Water Consumers Association (WCA). The binary decision variable
+\begin{equation}
+    x_{z,d}\in\{0,1\},\qquad z\in\{1,\dots,Z\},\; d\in\{1,\dots,D\},
+\end{equation}
+indicates whether zone $z$ receives an irrigation event of fixed net
+application depth $a$ (mm) on day $d$. A uniform dose is standard practice
+in Uzbek furrow irrigation, where per-event application norms are fixed by
+hydromodule zoning regulations \cite{adb2020uzbekistan,forkutsa2009modeling};
+the non-uniform-dose generalization is given in
+Appendix~\ref{app:derivation}.
+
+Rotational water delivery restricts each zone to its canal window
+$\mathcal{W}_z\subseteq\{1,\dots,D\}$; outside it the offtake is physically
+closed. We enforce this \emph{hard} constraint by variable elimination in
+classical pre-processing, fixing $x_{z,d}=0$ for $d\notin\mathcal{W}_z$
+rather than penalizing it. Let
+$\mathcal{W}=\{(z,d):d\in\mathcal{W}_z\}$ denote the surviving decision
+index set; only $|\mathcal{W}|\le ZD$ logical variables reach the quantum
+processor.
+
+\subsection{Linear Soil-Water Dynamics}
+Let $M_{z,d}$ (mm) be the plant-available water stored in the root zone of
+zone $z$ at the end of day $d$, measured on the available-water scale:
+$M=0$ at permanent wilting point and $M=\mathrm{TAW}_z$ (total available
+water) at field capacity, with
+$\mathrm{TAW}_z=(\theta^{\mathrm{FC}}_z-\theta^{\mathrm{WP}}_z)\,Z_r$
+for volumetric water contents $\theta$ and rooting depth $Z_r$
+\cite{allen1998fao56}.
+
+\begin{assumption}[Linear bucket dynamics]\label{as:linear}
+Within the operating regime maintained by the scheduler, the root-zone
+water balance evolves linearly,
+\begin{equation}
+    M_{z,d} = M_{z,d-1} + a\,x_{z,d} + P^{\mathrm{eff}}_{z,d}
+              + G_{z,d} - \mathrm{ET}^{c}_{z,d},
+    \label{eq:bucket}
+\end{equation}
+without saturation clipping, where $P^{\mathrm{eff}}_{z,d}$ is effective
+rainfall, $G_{z,d}$ the upward capillary flux from the shallow groundwater
+table characteristic of the lower Amu Darya
+\cite{forkutsa2009modeling}, and $\mathrm{ET}^{c}_{z,d}=K_c(d)\,
+\mathrm{ET}^{0}_{z,d}$ the crop evapotranspiration
+\cite{allen1998fao56}.
+\end{assumption}
+
+The omission of clipping at $M=\mathrm{TAW}_z$ (deep percolation) and $M=0$
+is deliberate: excursions above field capacity represent water losses and
+excursions toward wilting represent crop damage, and both are
+\emph{quadratically penalized} by the objective below, so the optimizer is
+driven away from the regime where clipping would bind. We revisit the
+residual model error in Section~\ref{sec:limitations}. Because
+$P^{\mathrm{eff}}$, $G$, and $\mathrm{ET}^{c}$ are computed classically from
+observed data, unrolling \eqref{eq:bucket} gives the closed form
+\begin{align}
+    M_{z,d} &= M_{z,0} + a\!\!\sum_{d'\le d,\,(z,d')\in\mathcal{W}}\!\!x_{z,d'}
+              \;+\; \Phi_{z,d},
+    \label{eq:closedform}\\
+    \Phi_{z,d} &:= \sum_{d'=1}^{d}\big(P^{\mathrm{eff}}_{z,d'}+G_{z,d'}
+                  -\mathrm{ET}^{c}_{z,d'}\big),\nonumber
+\end{align}
+which is \emph{affine} in the decision vector $x$ with a deterministic,
+data-driven forcing term $\Phi_{z,d}$. This affinity is the crux of the
+formulation: any quadratic function of $M$ remains quadratic in $x$.
+
+\subsection{Objective}
+The scheduler balances water consumption against crop water stress:
+\begin{equation}
+    F(x) \;=\; \underbrace{c_w\, a \!\!\sum_{(z,d)\in\mathcal{W}}\!\! x_{z,d}}_{H_{\mathrm{water}}}
+    \;+\;
+    \underbrace{\sum_{z=1}^{Z}\sum_{d=1}^{D} w_{z,d}
+    \big(M_{z,d}(x) - T_{z,d}\big)^{2}}_{H_{\mathrm{stress}}},
+    \label{eq:objective}
+\end{equation}
+where $c_w$ prices delivered water (pumping, labor, and service fees),
+$T_{z,d}$ is the stage-dependent moisture target
+$T_{z,d}=\big(1-\tfrac{\rho}{2}\big)\mathrm{TAW}_z$ with soil-water depletion
+fraction $\rho$ \cite{allen1998fao56}, and $w_{z,d}$ weights stress by the
+yield-response factor $K_y$ of the current phenological stage
+\cite{doorenbos1979yield}. The symmetric square in
+$H_{\mathrm{stress}}$ penalizes over-wet and under-wet excursions
+equally; this is the quadratic-compatibility concession (ii) above, since
+agronomic stress functions are asymmetric about the target
+\cite{allen1998fao56}. Substituting \eqref{eq:closedform} and
+writing $\delta_{z,d}:=M_{z,0}+\Phi_{z,d}-T_{z,d}$ for the schedule-free
+moisture deficit, the stress term expands (using $x^2=x$) into
+\begin{align}
+    H_{\mathrm{stress}} ={}& \sum_{(z,d')\in\mathcal{W}}
+    \big(a^{2}S_{z,d'} + 2a\,V_{z,d'}\big)\,x_{z,d'} \nonumber\\
+    &+ 2a^{2}\!\!\sum_{\substack{(z,d'),(z,d'')\in\mathcal{W}\\ d'<d''}}\!\!
+    S_{z,d''}\; x_{z,d'}\,x_{z,d''} \;+\; \mathrm{const},
+    \label{eq:stress-qubo}
+\end{align}
+with cumulative-weight kernels
+\begin{equation}
+    S_{z,d'} := \sum_{d= d'}^{D} w_{z,d},
+    \qquad
+    V_{z,d'} := \sum_{d= d'}^{D} w_{z,d}\,\delta_{z,d}.
+\end{equation}
+Equation~\eqref{eq:stress-qubo} makes the central physical claim of this
+paper explicit: soil moisture memory generates an all-to-all pairwise
+coupling between the irrigation days of each zone, with coefficient
+$2a^{2}S_{z,d''}$ decaying toward the end of the horizon --- exactly the
+dense temporal structure that inflates classical branch-and-bound trees,
+yet still strictly 2-local.
+
+\subsection{Constraints as Penalty Terms}
+\textbf{Water budget.} Scarcity limits the rotation cycle to at most $K$
+irrigation events ($aK$ mm of delivered water):
+$\sum_{(z,d)\in\mathcal{W}} x_{z,d}\le K$. We convert this inequality to an
+equality via a binary-encoded slack variable
+$s(y)=\sum_{k=0}^{m-1} c_k\,y_k$ with $y_k\in\{0,1\}$,
+$m=\lceil\log_2(K{+}1)\rceil$, and bounded coefficients
+$c_k=2^{k}$ for $k<m{-}1$, $c_{m-1}=K-2^{m-1}+1$, so that
+$s(y)$ ranges exactly over $\{0,\dots,K\}$ \cite{lucas2014ising}:
+\begin{equation}
+    H_{\mathrm{budget}} = \Big(\sum_{(z,d)\in\mathcal{W}} x_{z,d}
+    + s(y) - K\Big)^{2}.
+    \label{eq:budget}
+\end{equation}
+
+\textbf{Spatial coupling.} Simultaneous irrigation of hydrologically
+adjacent zones $(z,z')\in\mathcal{E}$ (sharing a lateral boundary or an
+offtake of limited capacity) causes runoff, waterlogging, and flow
+competition; we penalize same-day co-irrigation over the field adjacency
+graph $\mathcal{E}$:
+\begin{equation}
+    H_{\mathrm{spatial}} = \sum_{d=1}^{D}\sum_{(z,z')\in\mathcal{E}}
+    x_{z,d}\,x_{z',d}.
+\end{equation}
+
+\textbf{Timing.} Consecutive-day irrigation of the same zone is penalized
+(equipment cooldown, labor logistics, and infiltration lag):
+\begin{equation}
+    H_{\mathrm{timing}} = \sum_{z=1}^{Z}\sum_{d=1}^{D-1}
+    x_{z,d}\,x_{z,d+1}.
+\end{equation}
+$H_{\mathrm{spatial}}$ and $H_{\mathrm{timing}}$ encode operational
+\emph{costs}, not feasibility conditions; their weights are physical
+preferences rather than constraint enforcers.
+
+\subsection{The Complete QUBO and Penalty Sufficiency}
+\label{sec:qubo-total}
+Collecting terms, the total cost function over
+$n=|\mathcal{W}|+m$ binary variables reads
+\begin{equation}
+\begin{aligned}
+    H(x,y) &= H_{\mathrm{water}} + H_{\mathrm{stress}} + \lambda_B\, H_{\mathrm{budget}} + \lambda_S\, H_{\mathrm{spatial}} \\
+           &\quad + \lambda_T\, H_{\mathrm{timing}} .
+\end{aligned}
+\label{eq:total}
+\end{equation}
+
+\begin{proposition}[Budget penalty sufficiency]\label{prop:penalty}
+Write $H_{\mathrm{obj}}:=H_{\mathrm{water}}+H_{\mathrm{stress}}
++\lambda_S H_{\mathrm{spatial}}+\lambda_T H_{\mathrm{timing}}
+=\sum_i \ell_i x_i + \sum_{i<j} q_{ij} x_i x_j + \mathrm{const}$ in QUBO
+form. All pairwise couplings of $H_{\mathrm{obj}}$ are nonnegative by
+construction ($q_{ij}\in\{2a^2 S_{z,d''},\,\lambda_S,\,\lambda_T\}\ge 0$).
+If
+\begin{equation}
+    \lambda_B \;>\; \max\Big(0,\; -\min_{i\in\mathcal{W}} \ell_i\Big),
+\end{equation}
+then every global minimizer of $H$ satisfies the budget constraint.
+\end{proposition}
+\noindent The proof (Appendix~\ref{app:derivation}) removes excess
+irrigation events one at a time: each removal raises the objective by at
+most $\max(0,-\min_i\ell_i)$ because couplings are nonnegative, while the
+integer-valued penalty drops by at least $\lambda_B$. This per-event bound
+is far tighter than the standard objective-range prescription
+$\lambda_B>\max H_{\mathrm{obj}}-\min H_{\mathrm{obj}}$
+\cite{lucas2014ising}, which for our instances over-penalizes by more than
+an order of magnitude. After the normalization required to fix the variational parameter scale, an inflated $\lambda_B$ compresses the agronomic signal into a narrow band of the
+spectrum, degrading both QAOA trainability and noise resilience. We set
+$\lambda_B$ to $1.1\times$ the certified bound.
+
+\subsection{Ising Mapping and Quantum Resource Count}
+Substituting $x_i=(1-Z_i)/2$ for each of the $n$ binary variables maps
+\eqref{eq:total} to a 2-local Ising Hamiltonian
+\begin{equation}
+    H_C = \sum_{i=1}^{n} h_i\, Z_i
+    + \sum_{i<j} J_{ij}\, Z_i Z_j + E_0,
+    \label{eq:ising}
+\end{equation}
+with coefficients given in closed form in Appendix~\ref{app:derivation}.
+The QAOA phase-separation layer therefore compiles to one $R_{ZZ}$ gate per
+nonzero $J_{ij}$ and one $R_Z$ per qubit. The interaction graph has three
+structural components: (i) a clique over each zone's open window
+(temporal moisture memory), (ii) same-day edges between adjacent zones
+(spatial coupling), and (iii) a global coupling of all decision variables
+to the slack register (budget). Canal-window elimination directly removes
+qubits, so the operational rigidity of Central Asian water delivery ---
+ordinarily a complication --- becomes a resource-count \emph{advantage} on
+NISQ hardware.

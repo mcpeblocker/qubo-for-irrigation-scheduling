@@ -1,0 +1,76 @@
+{
+  "small": {
+    "1": {
+      "xy": {
+        "n_qubits": 9,
+        "depth": 512,
+        "depth_2q": 163,
+        "n_2q": 181
+      },
+      "std": {
+        "n_qubits": 11,
+        "depth": 360,
+        "depth_2q": 119,
+        "n_2q": 224
+      }
+    },
+    "2": {
+      "xy": {
+        "n_qubits": 9,
+        "depth": 677,
+        "depth_2q": 217,
+        "n_2q": 253
+      },
+      "std": {
+        "n_qubits": 11,
+        "depth": 662,
+        "depth_2q": 224,
+        "n_2q": 449
+      }
+    },
+    "3": {
+      "xy": {
+        "n_qubits": 9,
+        "depth": 843,
+        "depth_2q": 266,
+        "n_2q": 323
+      },
+      "std": {
+        "n_qubits": 11,
+        "depth": 804,
+        "depth_2q": 268,
+        "n_2q": 623
+      }
+    }
+  },
+  "medium": {
+    "1": {
+      "xy": {
+        "n_qubits": 18,
+        "depth": 2460,
+        "depth_2q": 875,
+        "n_2q": 1182
+      },
+      "std": {
+        "n_qubits": 21,
+        "depth": 684,
+        "depth_2q": 224,
+        "n_2q": 711
+      }
+    },
+    "2": {
+      "xy": {
+        "n_qubits": 18,
+        "depth": 3016,
+        "depth_2q": 1061,
+        "n_2q": 1527
+      },
+      "std": {
+        "n_qubits": 21,
+        "depth": 1025,
+        "depth_2q": 331,
+        "n_2q": 1376
+      }
+    }
+  }
+}

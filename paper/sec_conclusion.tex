@@ -1,0 +1,44 @@
+\section{Conclusion}
+\label{sec:conclusion}
+
+We have shown that rotational irrigation scheduling --- the daily
+operational problem of Central Asian water management --- maps onto a
+2-local Ising Hamiltonian once the soil-water balance is linearized: the
+dominant structure is intra-zone temporal moisture memory, joined by
+sparse same-day spatial couplings, while rigid canal rotations become
+qubit-count reductions and only the water budget
+requires an artificial penalty coupling. The formulation is built
+end-to-end from observed data for a cotton district in Khorezm,
+Uzbekistan (NASA POWER meteorology, SoilGrids soil hydraulics, FAO-56
+agronomy, and documented WCA rotation practice), and comes with a
+certified, instance-adaptive penalty weight that keeps the constraint
+landscape an order of magnitude tighter than generic prescriptions.
+
+The benchmark verdict is deliberately symmetrical and fully measured. On
+the classical side, an off-the-shelf MIQP solver proves global optimality
+in seconds on soil instances up to $7\times$ the width of our
+largest hardware run (and license-capped open-source solving still
+returns the best-known solutions at $28\times$), while fixed-budget
+metaheuristic degradation vanishes when the budget scales: no classical
+wall is observed at deployment-relevant sizes, and we claim none. On the quantum side, the full physical problem
+executes end-to-end on IBM Heron hardware with repeatable
+optimum-enrichment over uniform sampling ($5\times$ at 11 qubits across
+four runs; a nonzero optimum count consistent with
+$\sim10^{2}\times$ uniform at 21 qubits, where uniform sampling almost
+surely would find nothing) and an order-of-magnitude feasibility
+enrichment --- while the greedy rule that mimics local operational practice
+leaves half to all of the attainable objective on the table on the
+measured-data tiers. The instrumented failure modes (penalty-band compression, budget-
+clique routing) motivated a constraint-preserving XY-mixer variant that eliminates
+the budget penalty and its slack qubits, improves per-shot optimum
+sampling and gate counts on hardware at small width, and is noise-dominated at 18 qubits,
+where its Dicke-preparation overhead exceeds the routing cost it removes.
+
+The contribution, then, is a hardware-ready, physically derived, and fully
+reproducible encoding --- with certified constraint handling, an acknowledged
+classical frontier, and a measured mixer-design rule --- positioned for
+the regimes where the classical picture may genuinely change: tight re-planning loops, and
+basin-scale networks. Closed-loop deployment, in which each rotation
+cycle's QUBO is re-instantiated from fresh sensor and forecast data,
+remains the goal that the Aral Sea basin's agriculture urgently needs;
+the encoding presented here is ready for both classical and NISQ-era quantum hardwares.

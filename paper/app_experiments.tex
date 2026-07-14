@@ -1,0 +1,128 @@
+\section{Experimental Details}
+\label{app:experiments}
+
+\subsection{Instance parameters}
+Table~\ref{tab:params} lists the parameters of the benchmark instances,
+all derived from the data sources of Appendix~\ref{app:instance}. The
+schedule-free deficits $\delta_{z,d}$ reach $-70$ mm by the end of the
+small-instance horizon --- roughly one dose $a=80$ mm short per zone ---
+so the budget $K=2$ forces genuine triage among the three zones, making the instance combinatorially meaningful.
+
+\begin{table}[!t]
+\centering
+\caption{Benchmark instance parameters. Soil constants are
+thickness-weighted SoilGrids~2.0 values at the three field locations;
+windows are days within the horizon when each zone's offtake is open.}
+\label{tab:params}
+\begin{tabular}{lccc}
+\toprule
+ & small & medium & large \\
+\midrule
+horizon $D$ (days) & 7 & 14 & 28 \\
+budget $K$ (events) & 2 & 4 & 8 \\
+decision variables $|\mathcal{W}|$ & 9 & 18 & 36 \\
+slack bits $m$ & 2 & 3 & 4 \\
+total $n$ & 11 & 21 & 40 \\
+$\lambda_S=\lambda_T$ & 2377 & 2789 & 2994 \\
+$\lambda_B$ (Proposition~\ref{prop:penalty}) & $5.40\times10^3$ & $4.66\times10^4$ & $1.91\times10^5$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Common to all tiers: dose $a=80$ mm, water price $c_w=1.0$ (stress
+units)/mm, depletion fraction $\rho=0.65$, root depth $Z_r=1.0$ m, capillary
+rise $G=1.5$ mm\,day$^{-1}$, stress weights $w\in\{0.2,0.5\}$ (FAO-33
+vegetative/flowering), $\mathrm{TAW}=\{118.4,105.6,95.1\}$ mm,
+$M_{z,0}=\{72.2,64.4,58.0\}$ mm, $T_z=\{79.9,71.3,64.2\}$ mm for zones
+$1$--$3$. Small-tier windows: $\mathcal{W}_1=\{1,2,3\}$,
+$\mathcal{W}_2=\{3,4,5\}$, $\mathcal{W}_3=\{5,6,7\}$; medium/large repeat
+the stagger each subsequent week. Zone adjacency is the path $1$--$2$--$3$
+(fields along one distributary).
+
+\subsection{Optimizer settings}
+Ideal-simulation parameters are optimized per depth with COBYLA
+(\texttt{rhobeg}=0.3, 200 iterations) from a linear-ramp initialization
+$\gamma_k$ increasing and $\beta_k$ decreasing across layers
+\cite{zhou2020qaoa}, plus five uniform-random restarts; the best of the
+six runs is kept. Classical SA uses single-flip Metropolis with geometric
+cooling over $2\times10^4$ steps, initial temperature calibrated to
+$2\times$ the mean uphill move magnitude, final temperature $10^{-3}$ of
+initial. GA uses population 50, tournament size 3, uniform crossover,
+mutation rate $1/n$, elitism 2, for $2\times10^4$ evaluations. All
+stochastic solvers report statistics over 20 seeds.
+
+\subsection{Classical scaling ladder}
+The scaling rungs of Section~\ref{sec:scaling} extend the base tiers as
+$(Z,D,K)=(6,28,16)$, $(12,28,32)$, $(24,28,64)$, and $(24,56,128)$,
+giving $n=77$, $150$, $295$, and $584$ total variables. Zones are grouped
+into parallel three-zone branches with the base staggered windows; soil
+constants use SoilGrids~2.0 at 24 field locations along the
+Urgench--Khiva corridor (coordinates in
+\texttt{data/soil\_scaling.json} of the repository), and all zones share
+the observed zone-1 2024 forcing (single MERRA-2 cell). The exact MIQP
+tier solves $\min H_{\mathrm{obj}}$ s.t.\ $\sum x\le K$ with Gurobi
+13.0.2 \cite{gurobi} (SCIP 10.0 \cite{scip} at $n\ge295$, where the
+available Gurobi license's size limit binds), 900-s limit per rung,
+validated against exhaustive enumeration at $n=11$ and $21$. SA/GA use
+seeds $0$--$19$ at $2\times10^4$ evaluations (GA additionally at
+$2\times10^5$).
+
+\subsection{Noise-model and hardware execution}
+Noise simulation uses Qiskit Aer with the calibrated noise model of
+\texttt{FakeFez} (156-qubit Heron r2 snapshot: basis-gate errors,
+$T_1/T_2$ relaxation, and readout error), matching the architecture of
+the \texttt{ibm\_fez} hardware backend, after transpilation at
+optimization level 3 (fixed seed). Hardware execution used the 156-qubit
+Heron processor \texttt{ibm\_fez} through Qiskit Runtime \texttt{SamplerV2}
+on 10 July 2026, 4096 shots per circuit, with XY4 dynamical decoupling and
+gate + measurement twirling enabled; variational parameters were
+transferred from the ideal optimization without on-device tuning.
+Table~\ref{tab:jobs} lists every QPU job with its transpiled resource
+counts. Repeat executions of identical circuits sample calibration drift;
+the two batches ran against calibrations of 19:18 and 19:28 local time
+(UTC+9). Total billed quantum time for all revision jobs was
+$\approx40$ s.
+
+\begin{table*}[!t]
+\centering
+\caption{IBM Quantum jobs on \texttt{ibm\_fez} (all 4096 shots, XY4
+dynamical decoupling, gate + measurement twirling, transpiled at
+optimization level 3 with fixed seed). ``std'' is the transverse-field
+ansatz of Section~\ref{sec:quantum-methods} on $n$ qubits including slack;
+``XY'' is the constraint-preserving variant of Section~\ref{sec:xy-methods}
+on the $n_x$ decision qubits only.}
+\label{tab:jobs}
+\begin{tabular}{llccc}
+\toprule
+ansatz/tier & job ID & $L$ & depth & 2q gates \\
+\midrule
+std small   & \texttt{d9831rgtcv6s73dljo10} & 1 & 366 & 224 \\
+std small   & \texttt{d98coal2su3c739j4dlg} & 1 & 366 & 224 \\
+std small   & \texttt{d98cohqf47jc73a7opp0} & 1 & 366 & 224 \\
+std small   & \texttt{d98cop4qp3as739spnpg} & 1 & 366 & 224 \\
+std small   & \texttt{d9831rotcv6s73dljo2g} & 2 & 655 & 449 \\
+std medium  & \texttt{d98ckv2f47jc73a7ol1g} & 1 & 692 & 711 \\
+std medium  & \texttt{d98cp1cqp3as739spo20} & 1 & 692 & 711 \\
+std medium  & \texttt{d98cpad2su3c739j4f80} & 1 & 692 & 711 \\
+std medium  & \texttt{d98ckvgtcv6s73dlvalg} & 2 & 1023 & 1376 \\
+XY small    & \texttt{d98cpicqp3as739spoog} & 1 & 511 & 181 \\
+XY small    & \texttt{d98clbif47jc73a7olgg} & 2 & 677 & 253 \\
+XY small    & \texttt{d98cpj0tcv6s73dlvghg} & 3 & 842 & 323 \\
+XY medium   & \texttt{d98cpjl2su3c739j4fk0} & 1 & 2473 & 1182 \\
+XY medium   & \texttt{d98clc8tcv6s73dlvb4g} & 2 & 3029 & 1527 \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\subsection{Software}
+Python 3.14; Qiskit 2.5 with Qiskit Aer and \texttt{qiskit-ibm-runtime}
+\cite{qiskit2024}; NumPy/SciPy/pandas for the classical stack; Gurobi
+13.0.2 \cite{gurobi} and PySCIPOpt/SCIP 10.0 \cite{scip} for the exact
+MIQP tier. The ideal
+QAOA statevector propagator exploits the diagonality of $H_C$ (elementwise
+cost phases + single-qubit mixer contractions) and was verified
+amplitude-for-amplitude against the compiled Qiskit circuits; the XY
+subspace simulator was likewise verified against the compiled Dicke-plus-
+ring circuits (Appendix~\ref{app:xy}). All stochastic components log
+their seeds; every figure and table regenerates from
+\texttt{results/*.json} via the repository scripts.

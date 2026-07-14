@@ -1,0 +1,302 @@
+\section{Results}
+\label{sec:results}
+
+\subsection{Energy Landscape and Certified Feasibility}
+Exhaustive enumeration of the small ($n=11$) and medium ($n=21$) instances
+confirms the picture painted in Section~\ref{sec:formulation}: the spectrum
+spans a factor $\sim$59 (small) between the optimum
+($E_{\min}=10492$) and the worst configuration, with the vast majority
+of the hypercube lifted by the budget penalty; feasible schedules occupy a
+narrow band at the bottom. In both instances the enumerated global optimum
+satisfies the water budget exactly, validating the certified penalty
+weight of Proposition~\ref{prop:penalty} at
+$\lambda_B=5.4\times10^{3}$ (small) and $4.7\times10^{4}$ (medium) ---
+$47$--$50\times$ smaller than the generic range prescription would
+demand. The optimal small-tier schedule (Fig.~\ref{fig:schedule}a) performs
+explicit triage: it irrigates zone 1 on the final day of its canal window
+and zone 2 mid-window, deliberately sacrificing zone 3 --- the zone with
+the smallest water-holding capacity --- to scarcity. Both doses are timed
+as late as moisture memory rewards, anticipating window closure.
+
+\subsection{Classical Baselines}
+Table~\ref{tab:results} summarizes solver performance. The greedy FAO-rule
+scheduler --- a proxy for current operational practice --- is
+feasible but leaves optimality gaps of $48.7\%$ (small), $110.8\%$
+(medium), and $98.2\%$ (large). Its failure mode on the small instance
+(Fig.~\ref{fig:schedule}b) is instructive: the depletion trigger fires
+only \emph{after} stress accumulates, by which time the canal windows of
+zones 1 and 2 have already closed; the rule then spends one dose on zone 3
+and strands the second dose entirely, starving two zones. Reactive
+trigger scheduling is structurally blind to rotational window closure ---
+precisely the coupling the QUBO encodes. Under a matched budget of $2\times10^4$
+objective evaluations, both SA and GA recover the exact optimum in every
+seed on the small instance. On the medium instance SA finds the optimum in
+only $40\%$ of seeds (mean gap $2.1\%$) while GA remains at $100\%$; on
+the large 40-variable instance GA attains a $0.46\%$ mean gap against the
+proven optimum while SA stalls at $62.9\%$ --- confirming GA as a
+strong fixed-budget heuristic for this problem family, consistent
+with the prominence of evolutionary metaheuristics in the irrigation-scheduling literature
+\cite{zhang2022canal,nguyen2017irrigation}. All heuristic runs complete in
+tens of milliseconds, and the exact MIQP solver proves global optimality
+of all three base tiers in at most $6.3$ s (Section~\ref{sec:scaling}).
+
+\subsection{Classical Scaling Study}
+\label{sec:scaling}
+To test the classical-intractability narrative directly rather than by
+citation, we extend the instance family along the ladder of
+Section~\ref{sec:instances} ($n=40,77,150,295,584$ variables, all built from
+real SoilGrids soil at 24 field sites and observed 2024 forcing) and run
+the matched-budget heuristics against the exact MIQP frontier
+(Fig.~\ref{fig:scaling}). Three facts emerge. First, branch-and-bound
+proves \emph{global optimality in seconds} well past any width reachable
+by near-term quantum hardware: $6.3$ s at $n=40$, $4.7$ s at $n=77$,
+$8.3$ s at $n=150$ (Gurobi 13.0 \cite{gurobi}). Beyond $n=150$ the
+binding constraint is our solver \emph{license}, not the problem: the
+size-capped Gurobi build rejects larger quadratic models, and the
+open-source fallback (SCIP 10.0 \cite{scip}) exhausts a 900-s budget at
+$n=295$ and $584$ without a proof --- its incumbents are in fact
+overtaken by the $10\times$-budget GA (by $18\%$ at $n=295$ and
+$2.3\times$ at $n=584$) and its dual bounds remain uninformative for the
+unpresolved nonconvex QUBO, so gaps at the two largest rungs are
+reported against the best-known solution and we draw no hardness
+conclusion from a tooling ceiling.
+Second, the \emph{fixed}-budget heuristics do degrade with size --- SA
+from a $0\%$ to a $265\%$ mean gap and GA from $0\%$ to $47\%$ between
+$n=11$ and $n=150$ --- but this is an evaluation-budget artifact, not
+hardness: at $10\times$ the budget ($1$--$73$ s per seed) GA returns to a
+$2.8\%$ mean gap at $n=150$, recovers the proven optimum at every smaller
+rung, and stays within $5.2\%$ ($n=295$) and $7.3\%$ ($n=584$) of
+best-known at the uncertified rungs. Third, the deterministic greedy rule
+leaves $84$--$111\%$ gaps across the measured-data tiers; its relative
+gap narrows on the largest shared-forcing rungs ($54\%$ at $n=295$,
+$10\%$ at $n=584$, against best-known references that are themselves
+unproven there), reflecting the growing parameter homogeneity of those
+synthetic-extension instances. The value of \emph{any} optimizer over
+trigger-rule practice remains large at operational sizes, while the value
+of exotic optimizers over commodity MIQP is nil at every certified size. We
+therefore state plainly: \textbf{no classical scalability wall is
+observed for this problem family at deployment-relevant sizes}, and the
+contribution of this work is the physically grounded, hardware-ready
+encoding with a certified constraint treatment and a transparent
+benchmark --- not a demonstration of classical intractability.
+
+\subsection{Ideal QAOA}
+Before quoting optimum-sampling statistics we fix the baseline:
+the small instance has only $2^{11}=2048$ configurations, so
+\emph{uniform random sampling} finds its unique optimum within 4096 shots
+with probability $1-(1-2^{-11})^{4096}\approx 0.86$. Sampling the $n=11$
+optimum is therefore nearly guaranteed for any sampler and is \emph{not}
+evidence of algorithmic capability; the small tier exists to validate the
+end-to-end pipeline (encoding, transpilation, error mitigation,
+readout), and the meaningful quantity at every width is the
+\emph{enrichment factor} $P_{\mathrm{opt}}/2^{-n}$ --- how much
+probability the ansatz concentrates on the optimizer relative to uniform
+--- together with the feasible fraction and the best-of-shots gap. On the
+medium instance ($2^{21}\approx 2.1\times10^{6}$ configurations), where
+uniform 4096-shot sampling would find the optimum with probability only
+$\approx 0.2\%$, these metrics are genuinely informative.
+
+Figure~\ref{fig:depth_scan} shows the ideal (exact statevector)
+performance. The energy expectation
+$\langle H\rangle$ improves with depth ($r=0.977$ at $L=1$ to
+$r\approx0.99$ at $L=4$--$5$ on the small instance) but its optimality
+gap remains large
+($59$--$133\%$) because the expectation averages over the residual
+amplitude in the penalty band --- a generic feature of penalized QUBOs
+executed at shallow depth. Operationally, however, QAOA is a
+\emph{sampler}. On the
+small instance $P_{\mathrm{opt}}$ grows monotonically from $0.67\%$
+($L=1$) to $3.97\%$ ($L=5$), i.e.\ an enrichment of $14$--$81\times$ over
+uniform, and the mean best-of-4096-shots energy sits at a numerically
+zero gap at every depth --- consistent with, but not proving more than,
+the $86\%$ uniform baseline above. On the medium instance the enrichment
+is the substantive result: $P_{\mathrm{opt}}$ reaches
+$6.4\times10^{-5}$ at $L{=}1$ and $8.2\times10^{-5}$ at $L{=}2$ ---
+$134\times$ and $172\times$ the uniform baseline $2^{-21}$ --- and
+best-of-4096 sampling lands within $2.2$--$2.3\%$ of the optimum
+(Table~\ref{tab:results}), with all metrics improving monotonically in
+depth.
+
+\subsection{Noise-Model Execution}
+Under the calibrated \texttt{FakeFez} noise model (a Heron r2 snapshot
+architecturally matched to the \texttt{ibm\_fez} hardware used below;
+Fig.~\ref{fig:noise}), transpiling the dense interaction graph onto
+heavy-hex connectivity costs $224$, $449$, and $623$ two-qubit gates at
+$L=1,2,3$, and accumulated gate error outweighs the algorithmic benefit
+of depth in the energy expectation: the sampled ratio falls from
+$r=0.962$ ($L=1$) to $r=0.943$ ($L=3$) while the noiseless-transpiled
+reference of the same circuits holds at $r\approx0.98$. The feasible
+fraction of samples decays from $59.2\%$ to $46.8\%$ ($6.6\times$ to
+$5.2\times$ the uniform $9.0\%$), reflecting the uniformizing pull of
+depolarizing noise toward the budget-violating bulk of the hypercube.
+The optimum-sampling signal survives at all tested depths:
+$P_{\mathrm{opt}}=0.51$--$0.76\%$, an enrichment of $11$--$16\times$ over
+uniform. On the medium instance at $L{=}1$ ($711$ two-qubit gates) the
+model predicts $r=0.971$, a $38.5\%$ feasible fraction, a best-of-4096
+gap of $8.3\%$, and zero optimum counts in 4096 shots --- bracketing the
+hardware observations below: the measured best-shot gap matches the
+model, while measured feasibility is $\approx2\times$ lower, consistent
+with drift and crosstalk absent from the static snapshot.
+
+\subsection{Quantum Hardware}
+\label{sec:hardware}
+On \texttt{ibm\_fez} (IBM Heron, 156 qubits), with XY4 dynamical
+decoupling, gate/measurement twirling, and parameters transferred from
+the ideal optimization, the 11-qubit instance transpiles to $224$
+($L{=}1$) and $449$ ($L{=}2$) two-qubit gates. Across four repeat
+executions at $L{=}1$ spanning calibration drift,
+$P_{\mathrm{opt}}=0.26\pm0.04\%$ --- an enrichment of
+$5.2\pm0.8\times$ over uniform ($7.0\times$ in the single $L{=}2$ run,
+statistically compatible) --- while $44.8\pm0.9\%$ ($L{=}1$) and
+$31.0\%$ ($L{=}2$) of shots return budget-feasible schedules. Mean
+energies sit $\approx2\times$ further from the optimum than the
+noise-model prediction (penalty-band scatter dominates the expectation),
+consistent with residual crosstalk and drift not captured by the static
+snapshot. As argued above, sampling the $n{=}11$ optimum itself is close
+to guaranteed at this state-space size and we do not report it as a
+capability; the pipeline-level conclusion is the persistent, repeatable
+enrichment factor.
+
+The substantive hardware result is the 21-qubit instance, which we
+execute on \texttt{ibm\_fez} at $L=1$ (three repeats; $711$ two-qubit
+gates after routing) and $L=2$ ($1376$). Here the uniform baseline is
+vanishing: $12288$ uniform shots would contain the optimum with
+probability only $0.58\%$. The hardware sampled the exact optimum once
+across the three $L{=}1$ runs ($P_{\mathrm{opt}}\approx 8\times10^{-5}$
+pooled, a point estimate $\approx170\times$ uniform, though a single
+count carries a wide Poisson interval), rejecting the uniform-sampling
+null at $p\approx0.006$ and consistent with the ideal-parameter value
+$6.4\times10^{-5}$ attenuated by circuit fidelity. Robust across all
+repeats: $16.9\pm0.6\%$ of shots are budget-feasible ($10.9\times$ the
+uniform feasible fraction of $1.5\%$), and the best-of-4096 shot lands
+$8.4$--$9.0\%$ from the optimum at $L{=}1$ ($8.1\%$ at $L{=}2$; $0\%$ in
+the repeat that sampled the optimizer). Depth again does not pay under
+noise: $L{=}2$ halves the feasible fraction ($6.3\%$) without improving
+the best shot. All job identifiers, calibration timestamps, and per-run
+details are listed in Appendix~\ref{app:experiments}.
+
+\subsection{The XY-Mixer Variant: Where It Helps and Where It Does Not}
+\label{sec:xy}
+The measured failure modes above --- penalty-band spectral compression
+and SWAP overhead from the budget clique --- both trace to the artificial
+budget term, and the constraint-preserving variant of
+Section~\ref{sec:xy-methods} removes exactly that term. Evaluating it
+end-to-end yields a deliberately two-sided verdict.
+
+\emph{Ideal.} On the weight-$K$ manifold the small instance has only
+$\binom{9}{2}=36$ feasible states, so its Dicke initial state is already
+within $21\%$ of the optimum in expectation and uniform-in-subspace
+sampling is itself a strong baseline; XY-QAOA concentrates little beyond
+it ($P_{\mathrm{opt}}$ stays at $\approx 1\times$ the $1/36$ baseline for
+$L\le3$) --- an honest null result at this width. The medium instance
+($\binom{18}{4}=3060$ states) is more informative: $P_{\mathrm{opt}}$
+reaches $0.31\%$ at $L{=}2$, a $9.6\times$ enrichment over the Dicke
+baseline and a $38\times$ larger per-shot optimum probability than the
+standard ansatz at equal depth, with every ideal sample feasible by
+construction and the best-of-4096 gap numerically zero.
+
+\emph{Resources.} At fixed width the variant is cheaper per layer ---
+the cost graph collapses to the physical couplings --- but pays a fixed
+Dicke-preparation overhead. On the small instance the trade is
+favorable at every depth: $181/253/323$ two-qubit gates at $L=1/2/3$
+versus $224/449/623$ for the standard ansatz, on $9$ versus $11$ qubits.
+On the medium instance the preparation overhead ($\approx840$ two-qubit
+gates at $n_x=18$, $K=4$) dominates: $1182$ versus $711$ gates at
+$L{=}1$, reaching parity only near $L\approx2.5$, and the sequential
+structure of preparation plus ring mixer multiplies the two-qubit
+\emph{depth} by $3$--$5\times$ at equal $L$.
+
+\emph{Hardware.} Both effects print through on \texttt{ibm\_fez}. On the
+small instance the XY circuits sample the exact optimum at every depth
+with $P_{\mathrm{opt}}=0.64$--$0.93\%$ --- $2.5$--$3.6\times$ the
+standard ansatz's hardware rate at comparable or lower gate count, and a
+mean-energy gap roughly half the standard ansatz's --- though still below
+the $2.8\%$ Dicke baseline, and with the ideal feasibility guarantee
+visibly broken by noise ($38\%$ of shots remain in $B_K$ at $L{=}1$,
+decaying to $23\%$ at $L{=}3$; single $X$ errors leave the weight
+manifold). On the medium instance the preparation overhead is fatal on
+current hardware: $2.0\%$ ($L{=}1$) and $1.3\%$ ($L{=}2$) of shots remain
+feasible, the optimum is never sampled, and the best feasible shot lands
+$2.5\%$ ($L{=}1$) and $13.6\%$ ($L{=}2$) from the optimum. The variant
+therefore delivers a real advantage exactly where its overhead is
+amortized (small width, moderate depth) and is noise-dominated where the
+Dicke preparation exceeds the budget-penalty routing it replaces --- a
+quantitative design rule for constraint-preserving mixers on
+heavy-hex devices, reported here in both directions. We also note the
+structural caveat of Appendix~\ref{app:xy}: the weight restriction is
+exact only when the budget binds, which holds for the small and medium
+instances but not for the large tier.
+
+\subsection{Synthesis}
+At $11$--$21$ qubits no quantum advantage exists, and none is claimed:
+the exact MIQP solver proves optimality in milliseconds-to-seconds at
+every width we can embed on hardware, and through $7\times$ that width
+(Section~\ref{sec:scaling}). The value of the demonstration is
+structural. First, the full physical problem --- moisture memory, spatial
+coupling, rotational windows, water budget --- executes end-to-end on
+present-day hardware with a repeatable optimum-enrichment signal
+($5\times$ uniform at $n{=}11$ over four runs; a nonzero optimum count
+consistent with $\sim10^{2}\times$ uniform at $n{=}21$) and an
+order-of-magnitude feasibility enrichment. Second, the measured failure
+modes are informative: the dominant cost is not decoherence per se but
+the interaction of (i) penalty-band spectral compression and (ii) SWAP
+overhead from embedding the budget clique in heavy-hex connectivity.
+Third, the paper's own proposed remedy --- the constraint-preserving XY
+mixer --- was built and measured: it
+verifiably removes both failure modes and improves every per-gate metric
+at small width, while its state-preparation overhead defines the width
+frontier beyond which it stops paying on current devices.
+
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=\linewidth]{figures/fig_depth_scan.pdf}
+    \caption{Ideal QAOA depth scan. (a) Normalized approximation ratio of
+    the energy expectation; dotted/dashed gray lines mark the SA mean over
+    20 matched-budget seeds for the small/medium instances. (b)
+    Probability of sampling the exact optimum; uniform baselines are
+    $2^{-11}$ and $2^{-21}$.}
+    \label{fig:depth_scan}
+\end{figure}
+
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=\linewidth]{figures/fig_scaling.pdf}
+    \caption{Classical scaling study on the real-soil instance ladder.
+    (a) Mean optimality gap (20 seeds) of matched-budget SA and GA
+    ($2\times10^4$ evaluations), GA at $10\times$ budget, and the greedy
+    operational rule, relative to the proven optimum ($n\le150$) or the
+    best-known solution ($n=295,584$). (b) Exact MIQP
+    time-to-optimality; crosses mark the license-capped fallback solver
+    hitting its 900-s limit without a proof. Fixed-budget heuristic
+    degradation is a budget artifact (the $10\times$-budget GA restores
+    near-optimality), and certified exact solution remains fast through
+    $n=150$: no classical wall is observed at these sizes.}
+    \label{fig:scaling}
+\end{figure}
+
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=\linewidth]{figures/fig_schedule.pdf}
+    \caption{Root-zone available water trajectories for the small
+    instance, driven by observed 2024 Khorezm forcing; dotted lines mark
+    the targets $T_z$ and shaded verticals the irrigation events. (a)
+    Exact optimum: triage --- zones 1 and 2 are dosed before their windows
+    close and zone 3 is deliberately sacrificed. (b) Greedy FAO-trigger
+    rule: the depletion trigger fires only after the windows of zones 1
+    and 2 have closed; one dose goes to zone 3 and the second is never
+    spent, leaving a $48.7\%$ optimality gap.}
+    \label{fig:schedule}
+\end{figure}
+
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=\linewidth]{figures/fig_noise.pdf}
+    \caption{Approximation ratio of the sampled energy on the small
+    instance: ideal statevector, transpiled circuits under shot noise
+    only, the calibrated \texttt{FakeFez} (Heron r2) noise model, and IBM
+    Heron hardware (\texttt{ibm\_fez}; the $L{=}1$ point is the mean of
+    four repeat executions). Noise inverts the benefit of depth.}
+    \label{fig:noise}
+\end{figure}
+
+\input{tab_results}

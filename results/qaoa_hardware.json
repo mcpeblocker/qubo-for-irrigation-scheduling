@@ -1,0 +1,140 @@
+{
+  "backend": "ibm_fez",
+  "small": {
+    "1": {
+      "e_exp": 51932.51490156785,
+      "ratio_exp": 0.9314756896237417,
+      "e_best": 10491.611627031714,
+      "best_ratio": 1.0,
+      "p_opt": 0.0029296875,
+      "frac_feasible": 0.43359375,
+      "shots": 4096,
+      "job_id": "d9831rgtcv6s73dljo10",
+      "transpiled_depth": 366,
+      "n_2q_gates": 224,
+      "repeats": [
+        {
+          "e_exp": 50424.54824646608,
+          "ratio_exp": 0.9339692089629598,
+          "e_best": 10491.613084108641,
+          "best_ratio": 1.0,
+          "p_opt": 0.00244140625,
+          "frac_feasible": 0.45556640625,
+          "shots": 4096,
+          "job_id": "d98coal2su3c739j4dlg",
+          "transpiled_depth": 366,
+          "depth_2q": 119,
+          "n_2q_gates": 224,
+          "calibration": "2026-07-10 19:18:11+09:00",
+          "usage_s": 3.0
+        },
+        {
+          "e_exp": 51060.60479283887,
+          "ratio_exp": 0.9329174626605523,
+          "e_best": 10491.613084108641,
+          "best_ratio": 1.0,
+          "p_opt": 0.0029296875,
+          "frac_feasible": 0.447509765625,
+          "shots": 4096,
+          "job_id": "d98cohqf47jc73a7opp0",
+          "transpiled_depth": 366,
+          "depth_2q": 119,
+          "n_2q_gates": 224,
+          "calibration": "2026-07-10 19:18:11+09:00",
+          "usage_s": 3.0
+        },
+        {
+          "e_exp": 50833.902345071074,
+          "ratio_exp": 0.9332923247110197,
+          "e_best": 10491.613084108641,
+          "best_ratio": 1.0,
+          "p_opt": 0.001953125,
+          "frac_feasible": 0.454345703125,
+          "shots": 4096,
+          "job_id": "d98cop4qp3as739spnpg",
+          "transpiled_depth": 366,
+          "depth_2q": 119,
+          "n_2q_gates": 224,
+          "calibration": "2026-07-10 19:18:11+09:00",
+          "usage_s": 3.0
+        }
+      ]
+    },
+    "2": {
+      "e_exp": 73534.72734658852,
+      "ratio_exp": 0.895755505133795,
+      "e_best": 10491.611627031714,
+      "best_ratio": 1.0,
+      "p_opt": 0.00341796875,
+      "frac_feasible": 0.31005859375,
+      "shots": 4096,
+      "job_id": "d9831rotcv6s73dljo2g",
+      "transpiled_depth": 655,
+      "n_2q_gates": 449
+    }
+  },
+  "medium": {
+    "1": {
+      "e_exp": 1342552.3222390923,
+      "ratio_exp": 0.9178531107959286,
+      "e_best": 16523.296759621473,
+      "best_ratio": 0.9999211761928722,
+      "p_opt": 0.0,
+      "frac_feasible": 0.168701171875,
+      "shots": 4096,
+      "job_id": "d98ckv2f47jc73a7ol1g",
+      "transpiled_depth": 692,
+      "depth_2q": 224,
+      "n_2q_gates": 711,
+      "calibration": "2026-07-10 19:18:11+09:00",
+      "usage_s": 3.0,
+      "repeats": [
+        {
+          "e_exp": 1322164.464982572,
+          "ratio_exp": 0.9191149172650793,
+          "e_best": 16622.40873926948,
+          "best_ratio": 0.9999150421428092,
+          "p_opt": 0.0,
+          "frac_feasible": 0.1767578125,
+          "shots": 4096,
+          "job_id": "d98cp1cqp3as739spo20",
+          "transpiled_depth": 692,
+          "depth_2q": 224,
+          "n_2q_gates": 711,
+          "calibration": "2026-07-10 19:18:11+09:00",
+          "usage_s": 3.0
+        },
+        {
+          "e_exp": 1337731.9833072317,
+          "ratio_exp": 0.9181514420413945,
+          "e_best": 15249.68740079645,
+          "best_ratio": 1.0,
+          "p_opt": 0.000244140625,
+          "frac_feasible": 0.161865234375,
+          "shots": 4096,
+          "job_id": "d98cpad2su3c739j4f80",
+          "transpiled_depth": 692,
+          "depth_2q": 224,
+          "n_2q_gates": 711,
+          "calibration": "2026-07-10 19:18:11+09:00",
+          "usage_s": 3.0
+        }
+      ]
+    },
+    "2": {
+      "e_exp": 2092677.2731640376,
+      "ratio_exp": 0.8714278046031564,
+      "e_best": 16485.872664723778,
+      "best_ratio": 0.9999234923737466,
+      "p_opt": 0.0,
+      "frac_feasible": 0.062744140625,
+      "shots": 4096,
+      "job_id": "d98ckvgtcv6s73dlvalg",
+      "transpiled_depth": 1023,
+      "depth_2q": 331,
+      "n_2q_gates": 1376,
+      "calibration": "2026-07-10 19:18:11+09:00",
+      "usage_s": 3.0
+    }
+  }
+}
